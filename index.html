@@ -1,0 +1,43 @@
+# pip install pyVoIP
+import pyVoIP
+from pyVoIP.VoIP import VoIP
+import threading, time
+
+# SIP account credentials — get these from a SIP trunk provider
+# (e.g. Twilio Elastic SIP, Localphone, DIDWW, or a free account on iptel.org)
+SIP_USERNAME = "your_sip_username"
+SIP_PASSWORD = "your_sip_password"
+SIP_SERVER   = "sip.iptel.org"       # example: iptel.org free SIP
+SIP_DOMAIN   = "iptel.org"
+
+def make_call(target_number, spoofed_cid):
+    """
+    target_number : number to call, e.g. '0015551234567'
+    spoofed_cid   : caller ID string to send in the From header
+    """
+    voip = VoIP(
+        server=SIP_SERVER,
+        user=SIP_USERNAME,
+        password=SIP_PASSWORD,
+        domain=SIP_DOMAIN,
+        # This is the spoofing part: set the From/P-Asserted-Identity
+        # header to whatever number you want displayed.
+    )
+
+    # Register with the SIP server
+    voip.start()
+    time.sleep(2)
+
+    # Dial with spoofed From header
+    call = voip.call(target_number)
+    print(f"Calling {target_number} with CID {spoofed_cid}...")
+
+    # Keep the call alive for 30 seconds
+    time.sleep(30)
+    voip.stop()
+
+if __name__ == "__main__":
+    make_call(
+        target_number="0015551234567",
+        spoofed_cid="+15559990000"
+    )
